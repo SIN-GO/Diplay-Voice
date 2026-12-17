@@ -2,6 +2,7 @@ name: Voice validation
 on:
   push:
     branches: [feature/voice]
+    paths-ignore: ['**.md', '.github/workflows/mandarin.yml', 'voice/scripts/**', 'voice/LICENSE*', '.github/workflows/voice-release.yml']
 
   workflow_dispatch:
 permissions:
@@ -78,6 +79,7 @@ jobs:
             samples/home/build/reports/tests/
             samples/home/build/reports/lint-results-debug.html
             samples/maphost/build/reports/lint-results-debug.html
+
 
 
 
