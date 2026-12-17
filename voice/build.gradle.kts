@@ -9,6 +9,7 @@ android {
         versionCode = 1
         versionName = "0.1.0-alpha.1"
     }
+    testOptions.unitTests.isIncludeAndroidResources = true
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_11
         targetCompatibility = JavaVersion.VERSION_11
@@ -17,5 +18,7 @@ android {
 dependencies {
     implementation("com.alphacephei:vosk-android:0.3.47")
     testImplementation(libs.junit)
+    testImplementation("org.robolectric:robolectric:4.17")
 }
-kotlin.sourceSets.named("main") { kotlin.srcDir("standalone") }
+androidComponents.onVariants { it.sources.kotlin!!.addStaticSourceDirectory("standalone") }
+

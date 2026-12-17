@@ -52,4 +52,4 @@ dependencies {
     testImplementation("org.mockito:mockito-core:5.20.0")
     testImplementation(libs.jmdns)
 }
-kotlin.sourceSets.named("main") { kotlin.srcDir(rootProject.file("voice/src/main/java")) }
+androidComponents.onVariants { it.sources.kotlin!!.addStaticSourceDirectory("../voice/src/main/java") }

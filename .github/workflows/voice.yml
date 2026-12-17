@@ -50,7 +50,7 @@ jobs:
           packages: platform-tools platforms;android-37.0 build-tools;36.0.0 ndk;28.2.13676358
       - uses: gradle/actions/setup-gradle@v4
       - name: Voice unit tests and APK
-        run: ./gradlew :voice:testDebugUnitTest :common:compileDebugKotlin :voice:assembleDebug :voice:lintDebug --stacktrace
+        run: ./gradlew :voice:testDebugUnitTest :voice:assembleDebug :voice:lintDebug --stacktrace
       - uses: actions/upload-artifact@v4
         with:
           name: voice-apk
@@ -70,6 +70,7 @@ jobs:
         with:
           name: test-reports
           path: |
+            voice/build/reports/
             shared/build/reports/tests/
             common/build/reports/tests/
             common/build/reports/album-artwork-ui/
@@ -77,6 +78,7 @@ jobs:
             samples/home/build/reports/tests/
             samples/home/build/reports/lint-results-debug.html
             samples/maphost/build/reports/lint-results-debug.html
+
 
 
 
