@@ -23,6 +23,8 @@ class VoiceActivity : Activity() {
     private var recognizer: Recognizer? = null
     private var generation = 0
     private var visible = false
+    private var loading = false
+    private var windowMode = false
 
     override fun onCreate(state: Bundle?) {
         super.onCreate(state)
@@ -52,6 +54,17 @@ class VoiceActivity : Activity() {
         status.setTextColor(Color.rgb(105, 232, 202))
         label("试说「你好小派，打开投屏」或「你好小派，打开高德地图」", 16f)
         button("开始离线监听") { startVoice() }
+        if (android.os.Build.VERSION.SDK_INT >= 26 &&
+            packageManager.hasSystemFeature(PackageManager.FEATURE_PICTURE_IN_PICTURE)) {
+            button("小窗待命 · 15 分钟") { startVoice(true) }
+        }
+        val prefs = getSharedPreferences("voice", MODE_PRIVATE)
+        val auto = CheckBox(this).apply {
+            text = "下次打开小派时自动监听 60 秒"
+            isChecked = prefs.getBoolean("auto", false)
+            setOnCheckedChangeListener { _, enabled -> prefs.edit().putBoolean("auto", enabled).apply() }
+        }
+        panel.addView(auto)
         button("停止监听") { stopVoice(); status.text = "已停止" }
         prompt = EditText(this).apply {
             hint = "也可输入指令，例如 打开投屏"
@@ -61,14 +74,15 @@ class VoiceActivity : Activity() {
         button("执行文字指令") { stopVoice(); command(prompt.text.toString()) }
         button("智能解析（可选）") { stopVoice(); SmartCommand.ask(this, prompt.text.toString(), ::execute) }
         setContentView(ScrollView(this).apply { addView(panel) })
+        if (auto.isChecked) status.post { if (visible) startVoice() }
     }
 
     override fun onResume() { super.onResume(); visible = true }
-    override fun onPause() {
+    override fun onStop() {
         visible = false
         stopVoice()
         status.text = "已停止监听"
-        super.onPause()
+        super.onStop()
     }
 
     override fun onDestroy() {
@@ -80,11 +94,13 @@ class VoiceActivity : Activity() {
         super.onRequestPermissionsResult(code, permissions, results)
         if (code != 7) return
         if (results.firstOrNull() == PackageManager.PERMISSION_GRANTED) {
-            status.post { if (visible) startVoice() else status.text = "请点开始监听" }
+            status.post { if (visible) startVoice(windowMode) else status.text = "请点开始监听" }
         } else status.text = "未授权麦克风，可使用文字指令"
     }
 
-    private fun startVoice() {
+    private fun startVoice(small: Boolean = false) {
+        if (loading) return
+        windowMode = small
         if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
             requestPermissions(arrayOf(Manifest.permission.RECORD_AUDIO), 7)
             return
@@ -95,14 +111,20 @@ class VoiceActivity : Activity() {
         val cached = model
         if (cached != null) return listen(cached, id)
         try {
+            loading = true
             StorageService.unpack(this, "cn", "mandarin", { loaded ->
+                loading = false
                 if (generation != id || !visible) loaded.close()
                 else {
                     model = loaded
                     listen(loaded, id)
                 }
-            }, { if (id == generation) status.text = "模型加载失败，请安装含中文模型的版本" })
+            }, {
+                loading = false
+                if (id == generation) status.text = "模型加载失败，请安装含中文模型的版本"
+            })
         } catch (_: LinkageError) {
+            loading = false
             status.text = "当前设备不支持此语音引擎"
         }
     }
@@ -133,8 +155,12 @@ class VoiceActivity : Activity() {
                 private fun end(note: String) {
                     if (generation == id) { stopVoice(); status.text = note }
                 }
-            }, 60000))
-            status.text = "正在离线监听 · 最长 60 秒"
+            }, if (windowMode) 900000 else 60000))
+            status.text = if (windowMode) "正在监听 · 15 分钟" else "正在离线监听 · 最长 60 秒"
+            if (windowMode && android.os.Build.VERSION.SDK_INT >= 26) {
+                if (!enterPictureInPictureMode(android.app.PictureInPictureParams.Builder().build()))
+                    status.text = "小窗不可用 · 当前页面监听 15 分钟"
+            }
         } catch (_: Exception) {
             stopVoice()
             status.text = "无法录音，请检查麦克风是否被占用"

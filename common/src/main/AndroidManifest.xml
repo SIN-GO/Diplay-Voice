@@ -45,6 +45,8 @@
     </queries>
     <application>
         <activity android:name="com.shilapi.xcertplay.VoiceActivity"
+            android:supportsPictureInPicture="true"
+            android:configChanges="screenSize|smallestScreenSize|screenLayout|orientation"
             android:label="小派语音" android:exported="true"
             android:taskAffinity="${applicationId}.voice" android:launchMode="singleTask"
             android:theme="@android:style/Theme.Material.NoActionBar">
