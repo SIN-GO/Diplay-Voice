@@ -65,8 +65,18 @@ time.sleep(2)
 state = adb("dumpsys","activity","services",pkg)
 assert "VoiceWakeService" not in state, state[:1500]
 tap("冷启动时自动监听","auto")
+time.sleep(1)
 adb("am","force-stop",pkg)
 adb("am","start","-W","-n",main,"-a","android.intent.action.MAIN","-c","android.intent.category.LAUNCHER")
 time.sleep(12)
 assert any("正在离线监听" in n.get("text","") for n in dump("restart").iter())
 print("Integrated wake service and automatic start passed")
+
+tap("停止监听", "before_pip")
+if "android.software.picture_in_picture" in adb("pm", "list", "features"):
+    tap("小窗待命", "pip_control")
+    time.sleep(5)
+    dump("pip")
+    state = adb("dumpsys", "activity", "activities")
+    assert re.search(r"(mode=pinned|windowingMode=pinned|mWindowingMode=2)", state, re.I), state[:1800]
+    print("Picture-in-picture passed")
