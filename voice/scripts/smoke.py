@@ -3,7 +3,7 @@ import audioop
 import json
 import re
 from pathlib import Path
-from piper import PiperVoice
+from piper import PiperVoice, SynthesisConfig
 from vosk import Model, KaldiRecognizer
 
 tts = PiperVoice.load("zh_CN-huayan-medium.onnx")
@@ -17,7 +17,7 @@ launch = quoted("DIPLAY(")
 sounds = re.compile(quoted("val diPlaySounds")[0])
 passed = True
 for phrase in ["你好小派打开投屏", "你好小派打开车联", "你好小派打开迪派", "你好小派打开高德地图"]:
-    samples = b"".join(chunk.audio_int16_bytes for chunk in tts.synthesize(phrase))
+    samples = b"".join(chunk.audio_int16_bytes for chunk in tts.synthesize(phrase, syn_config=SynthesisConfig(length_scale=1.15, noise_scale=0.0, noise_w_scale=0.0)))
     pcm, _ = audioop.ratecv(samples, 2, 1, tts.config.sample_rate, 16000, None)
     rec = KaldiRecognizer(model, 16000)
     rec.AcceptWaveform(pcm)
@@ -30,6 +30,7 @@ for phrase in ["你好小派打开投屏", "你好小派打开车联", "你好�
     else:
         passed &= ok
 assert passed, "Some synthetic launch phrases failed"
+
 
 
 
