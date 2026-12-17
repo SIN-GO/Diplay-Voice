@@ -20,7 +20,15 @@
     <!-- Optional, owner-enabled Usage Access for the verified DiLink 5.1 cluster profile. -->
     <uses-permission android:name="android.permission.PACKAGE_USAGE_STATS" tools:ignore="ProtectedPermissions" />
     <!-- The centre card also follows whichever launcher is the default home. -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <queries>
+        <package android:name="com.shihab.diplay" />
+        <package android:name="com.shilapi.xcertplay" />
+        <package android:name="com.shihab.diplay.hudtest" />
+        <package android:name="com.autonavi.amapauto" />
+        <package android:name="com.autonavi.minimap" />
+        <package android:name="com.netease.cloudmusic" />
+        <package android:name="com.tencent.mm" />
         <package android:name="com.byd.carsettings" />
         <intent>
             <action android:name="android.intent.action.VIEW" />
@@ -36,6 +44,15 @@
         </intent>
     </queries>
     <application>
+        <activity android:name="com.shilapi.xcertplay.VoiceActivity"
+            android:label="小派语音" android:exported="true"
+            android:taskAffinity="${applicationId}.voice" android:launchMode="singleTask"
+            android:theme="@android:style/Theme.Material.NoActionBar">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
         <provider
             android:name="com.shilapi.xcertplay.CrashRecordInstaller"
             android:authorities="${applicationId}.crash-record"

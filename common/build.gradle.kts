@@ -4,6 +4,8 @@ plugins {
 }
 
 android {
+    sourceSets.getByName("main").java.srcDir(rootProject.file("voice/src/main/java"))
+    sourceSets.getByName("main").assets.srcDir(rootProject.file("voice-assets"))
     namespace = "com.shilapi.xcertplay.host"
     compileSdk {
         version = release(37)
@@ -32,6 +34,7 @@ android {
 }
 
 dependencies {
+    implementation("com.alphacephei:vosk-android:0.3.47")
     api(project(":shared"))
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.activity.compose)

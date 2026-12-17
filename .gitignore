@@ -38,6 +38,7 @@ release-signing.properties
 *.pem
 *.key
 *.apk
+/voice-assets/
 *.aab
 
 # Written by scripts/download_count.py when the site is deployed

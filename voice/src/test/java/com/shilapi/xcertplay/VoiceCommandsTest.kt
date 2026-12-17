@@ -1,0 +1,24 @@
+package com.shilapi.xcertplay
+
+import org.junit.Assert.*
+import org.junit.Test
+
+class VoiceCommandsTest {
+    @Test fun wakeAndLaunch() {
+        for (name in listOf("DiPlay", "投屏", "车联", "迪派", "CarPlay")) {
+            val words = VoiceCommands.afterWake("你好 小派，请帮我打开 $name！")
+            assertEquals(VoiceAction.DIPLAY, VoiceCommands.parse(words!!))
+        }
+    }
+    @Test fun rejectUnclearOrUnsolicitedCommands() {
+        for (line in listOf("打开投屏", "你好小迪打开地图", "他说你好小派打开投屏", ""))
+            assertNull(VoiceCommands.afterWake(line))
+        for (line in listOf("不要打开微信", "打开地图然后播放", "打开设置", ""))
+            assertNull(VoiceCommands.parse(line))
+    }
+    @Test fun everyPhraseHasOneMeaning() {
+        VoiceAction.entries.forEach { action ->
+            action.phrases.forEach { assertEquals(action, VoiceCommands.parse(it)) }
+        }
+    }
+}

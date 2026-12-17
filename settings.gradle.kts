@@ -24,6 +24,7 @@ dependencyResolutionManagement {
 
 rootProject.name = "xcertplay"
 include(":common")
+include(":voice")
 include(":mobile")
 include(":automotive")
 include(":shared")
