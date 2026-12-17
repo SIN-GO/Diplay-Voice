@@ -25,6 +25,35 @@ class VoiceActivity : Activity() {
     private var visible = false
     private var loading = false
     private var windowMode = false
+    private val integrated get() = packageName != "com.singo.diplay.voice"
+    private val wakeService get() = Intent().setClassName(this, "com.shilapi.xcertplay.VoiceWakeService")
+    private fun stopBackground() {
+        if (integrated) stopService(wakeService)
+    }
+
+    private fun background() {
+        if (loading) return
+        val required = mutableListOf(Manifest.permission.RECORD_AUDIO)
+        if (android.os.Build.VERSION.SDK_INT >= 33) required.add(Manifest.permission.POST_NOTIFICATIONS)
+        val missing = required.filter { checkSelfPermission(it) != PackageManager.PERMISSION_GRANTED }
+        if (missing.isNotEmpty()) {
+            requestPermissions(missing.toTypedArray(), 8)
+            return
+        }
+        if (getSystemService(android.app.NotificationManager::class.java)?.areNotificationsEnabled() != true) {
+            status.text = "请先允许通知，以便随时停止监听"
+            return
+        }
+        stopVoice()
+        model?.close()
+        model = null
+        try {
+            val service = wakeService.setAction("com.shilapi.xcertplay.START_WAKE")
+            if (android.os.Build.VERSION.SDK_INT >= 26) startForegroundService(service)
+            else startService(service)
+            status.text = "已请求后台监听，请查看通知栏"
+        } catch (_: RuntimeException) { status.text = "系统未允许后台监听" }
+    }
 
     override fun onCreate(state: Bundle?) {
         super.onCreate(state)
@@ -49,8 +78,8 @@ class VoiceActivity : Activity() {
                 setOnClickListener { run() }
             }, LinearLayout.LayoutParams(-1, -2))
         }
-        label("小派语音   /   DiPlay", 26f)
-        status = label("仅在此页面前台识别，离开即停止", 19f)
+        label(if (integrated) "Diplay-Voice   /   小派语音设置" else "小派语音", 26f)
+        status = label("普通监听离开页面即停止", 19f)
         status.setTextColor(Color.rgb(105, 232, 202))
         label("试说「你好小派，打开投屏」或「你好小派，打开高德地图」", 16f)
         button("开始离线监听") { startVoice() }
@@ -60,12 +89,20 @@ class VoiceActivity : Activity() {
         }
         val prefs = getSharedPreferences("voice", MODE_PRIVATE)
         val auto = CheckBox(this).apply {
-            text = "下次打开小派时自动监听 60 秒"
+            text = if (integrated) "从桌面冷启动时自动监听 60 秒（自动连接优先）" else "下次打开小派时自动监听 60 秒"
             isChecked = prefs.getBoolean("auto", false)
             setOnCheckedChangeListener { _, enabled -> prefs.edit().putBoolean("auto", enabled).apply() }
         }
         panel.addView(auto)
-        button("停止监听") { stopVoice(); status.text = "已停止" }
+        if (integrated) {
+            button("后台唤醒 · 15 分钟（实验性）") {
+                android.app.AlertDialog.Builder(this).setTitle("开启本次后台监听？")
+                    .setMessage("离开页面后仍会使用麦克风，可能影响通话或 Siri。仅响应“你好小派，打开投屏”和停止监听。部分系统需点通知返回。可从通知栏停止，不随车启动。")
+                    .setNegativeButton("取消", null)
+                    .setPositiveButton("开启本次监听") { _, _ -> background() }.show()
+            }
+        }
+        button("停止监听") { stopBackground(); stopVoice(); status.text = "已停止" }
         prompt = EditText(this).apply {
             hint = "也可输入指令，例如 打开投屏"
             setSingleLine()
@@ -74,7 +111,7 @@ class VoiceActivity : Activity() {
         button("执行文字指令") { stopVoice(); command(prompt.text.toString()) }
         button("智能解析（可选）") { stopVoice(); SmartCommand.ask(this, prompt.text.toString(), ::execute) }
         setContentView(ScrollView(this).apply { addView(panel) })
-        if (auto.isChecked) status.post { if (visible) startVoice() }
+        if (auto.isChecked && (!integrated || intent.getBooleanExtra("autoListen", false))) status.post { if (visible) startVoice() }
     }
 
     override fun onResume() { super.onResume(); visible = true }
@@ -92,6 +129,12 @@ class VoiceActivity : Activity() {
 
     override fun onRequestPermissionsResult(code: Int, permissions: Array<out String>, results: IntArray) {
         super.onRequestPermissionsResult(code, permissions, results)
+        if (code == 8) {
+            if (results.isNotEmpty() && results.all { it == PackageManager.PERMISSION_GRANTED })
+                status.post { if (visible) background() }
+            else status.text = "后台监听需要麦克风和通知权限"
+            return
+        }
         if (code != 7) return
         if (results.firstOrNull() == PackageManager.PERMISSION_GRANTED) {
             status.post { if (visible) startVoice(windowMode) else status.text = "请点开始监听" }
@@ -100,6 +143,7 @@ class VoiceActivity : Activity() {
 
     private fun startVoice(small: Boolean = false) {
         if (loading) return
+        stopBackground()
         windowMode = small
         if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
             requestPermissions(arrayOf(Manifest.permission.RECORD_AUDIO), 7)
@@ -184,6 +228,7 @@ class VoiceActivity : Activity() {
 
     private fun execute(action: VoiceAction) {
         if (!visible) return
+        stopBackground()
         fun launch(vararg packages: String) {
             val intent = packages.firstNotNullOfOrNull { target ->
                 if (target == packageName) Intent().setClassName(this, "com.shilapi.xcertplay.DiPlayActivity")
@@ -197,7 +242,12 @@ class VoiceActivity : Activity() {
             when (action) {
                 VoiceAction.DIPLAY -> if (packageName == "com.singo.diplay.voice")
                     launch("com.shihab.diplay", "com.shilapi.xcertplay", "com.shihab.diplay.hudtest")
-                    else launch(packageName)
+                    else {
+                        startActivity(Intent().setClassName(this, "com.shilapi.xcertplay.DiPlayActivity")
+                            .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+                            .putExtra("page", "home"))
+                        finish()
+                    }
                 VoiceAction.MAP -> launch("com.autonavi.amapauto", "com.autonavi.minimap")
                 VoiceAction.MUSIC -> launch("com.netease.cloudmusic")
                 VoiceAction.WECHAT -> launch("com.tencent.mm")

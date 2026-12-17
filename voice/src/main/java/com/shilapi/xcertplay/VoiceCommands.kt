@@ -24,6 +24,11 @@ internal object VoiceCommands {
         return line.removePrefix(wake)
     }
     private val diPlaySounds = Regex("打开[迪底嫡敌地第弟的低滴比毕][派牌拍排]")
+    fun background(text: String): VoiceAction? {
+        val words = afterWake(text) ?: return null
+        return parse(words)?.takeIf { it == VoiceAction.DIPLAY || it == VoiceAction.STOP }
+    }
+
     fun parse(command: String): VoiceAction? {
         val name = clean(command).removePrefix("请").removePrefix("帮我")
         if (diPlaySounds.matches(name)) return VoiceAction.DIPLAY
