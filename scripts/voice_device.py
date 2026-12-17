@@ -21,7 +21,13 @@ def dump(name):
 
 def tap(needle, name):
     for attempt in range(5):
-        for node in dump(name).iter():
+        nodes=list(dump(name).iter())
+        modal = next((e for e in nodes if e.get("text") in ("GOT IT","Got it","OK","ALLOW")),None)
+        if modal is not None:
+            x,y,u,v = map(int,re.findall(r"\d+",modal.get("bounds")))
+            adb("input","tap",(x+u)//2,(y+v)//2)
+            continue
+        for node in nodes:
             if needle in node.get("text", ""):
                 x,y,u,v = map(int,re.findall(r"\d+",node.get("bounds")))
                 adb("input","tap",(x+u)//2,(y+v)//2)
@@ -33,6 +39,7 @@ def launch():
     print(adb("am","start","-W","-n",main,"--es","page","home"))
     time.sleep(3)
 
+adb("settings","put","secure","immersive_mode_confirmations","confirmed")
 launch()
 tap("语音设置","home")
 tap("开始离线监听","voice")
