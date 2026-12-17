@@ -14,7 +14,7 @@ def quoted(line):
 
 wake = quoted("val wakeWords")
 launch = quoted("DIPLAY(")
-passed = False
+passed = True
 for phrase in ["你好小派打开投屏", "你好小派打开车联", "你好小派打开迪派", "你好小派打开高德地图"]:
     samples = b"".join(chunk.audio_int16_bytes for chunk in tts.synthesize(phrase))
     pcm, _ = audioop.ratecv(samples, 2, 1, tts.config.sample_rate, 16000, None)
@@ -26,5 +26,6 @@ for phrase in ["你好小派打开投屏", "你好小派打开车联", "你好�
     if phrase.endswith("地图"):
         assert not ok
     else:
-        passed |= ok
-assert passed, "No synthetic launch phrase matched"
+        passed &= ok
+assert passed, "Some synthetic launch phrases failed"
+

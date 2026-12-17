@@ -5,7 +5,7 @@ import org.junit.Test
 
 class VoiceCommandsTest {
     @Test fun wakeAndLaunch() {
-        for (name in listOf("DiPlay", "投屏", "车联", "迪派", "CarPlay")) {
+        for (name in listOf("DiPlay", "投屏", "车联", "迪派", "CarPlay", "头平", "车连", "底牌")) {
             val words = VoiceCommands.afterWake("你好 小派，请帮我打开 $name！")
             assertEquals(VoiceAction.DIPLAY, VoiceCommands.parse(words!!))
         }
@@ -22,3 +22,4 @@ class VoiceCommandsTest {
         }
     }
 }
+

@@ -1,7 +1,7 @@
 package com.shilapi.xcertplay
 
 internal enum class VoiceAction(vararg val phrases: String) {
-    DIPLAY("打开迪派", "打开迪培", "打开迪配", "打开地盘", "打开投屏", "打开车联", "打开diplay", "启动diplay", "打开carplay", "打开卡普雷"),
+    DIPLAY("打开迪派", "打开迪培", "打开迪配", "打开底牌", "打开车连", "打开头平", "打开投平", "打开头屏", "打开车载投屏", "打开投屏", "打开车联", "打开diplay", "启动diplay", "打开carplay", "打开卡普雷"),
     MAP("打开高德地图", "打开高德", "打开地图"),
     MUSIC("打开网易云音乐", "打开网易云"),
     WECHAT("打开微信"),
@@ -28,3 +28,4 @@ internal object VoiceCommands {
         return VoiceAction.entries.firstOrNull { name in it.phrases }
     }
 }
+

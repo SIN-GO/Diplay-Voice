@@ -2,7 +2,7 @@ name: Voice validation
 on:
   push:
     branches: [feature/voice]
-    paths-ignore: ['**.md', '.github/workflows/mandarin.yml', 'voice/scripts/**', 'voice/LICENSE*', '.github/workflows/voice-release.yml']
+    paths-ignore: ['**.md', '.github/workflows/mandarin.yml', 'voice/scripts/**', 'voice/LICENSE*', '.github/workflows/voice-release.yml', '.github/workflows/voice-device.yml']
 
   workflow_dispatch:
 permissions:
@@ -10,7 +10,7 @@ permissions:
 jobs:
   check:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
       - name: Prepare offline Mandarin model
@@ -79,6 +79,7 @@ jobs:
             samples/home/build/reports/tests/
             samples/home/build/reports/lint-results-debug.html
             samples/maphost/build/reports/lint-results-debug.html
+
 
 
 
