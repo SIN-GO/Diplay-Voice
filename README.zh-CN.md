@@ -1,3 +1,12 @@
+# DiPlay Voice · 小派语音
+
+[中文安装指南](voice/README.zh-CN.md) · [Voice APK / 语音版下载](https://github.com/SIN-GO/DiPlay/releases/tag/v0.1.0-alpha.1) · [原项目](https://github.com/shihabal3amri/DiPlay)
+
+**2021 宋 PLUS 混动车机测试版**。保留原版 DiPlay，另装小派语音。开始监听后连说“你好小派，打开投屏”。目前未完成实车验收。下方为上游项目原始说明和下载入口。
+
+Independent Mandarin launcher preview. Keep the original receiver installed. The upstream documentation and download links follow below.
+
+---
 # DiPlay
 
 [English](README.md) · [简体中文](README.zh-CN.md) · [繁體中文](README.zh-TW.md) · [日本語](README.ja.md)

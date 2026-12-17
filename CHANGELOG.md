@@ -1,3 +1,9 @@
+# DiPlay Voice v0.1.0-alpha.1 · 2026-12-17
+
+- 新增独立中文离线启动器、可选小窗、应用白名单与手动联网解析。
+- 集成版增加 Siri 和媒体控制。详见 [使用说明](voice/README.zh-CN.md)。
+- 调试签名，车机实测待完成。以下保留上游历史。
+
 # DiPlay 0.2.22 — 2026-10-28
 
 - Fix the two 0.2.21 regressions: connect wireless CarPlay over the car hotspot again on BYD DiLink 3.0/4.0 and other units where 0.2.21 took a mobile-data interface for the hotspot, and keep wireless music at the iPhone's speed from the first second instead of 1.5 % fast with stutter (#936, #950, #993, #1070, #1080).

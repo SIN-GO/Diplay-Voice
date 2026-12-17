@@ -24,8 +24,9 @@ for phrase in ["你好小派打开投屏", "你好小派打开车联", "你好�
     ok = any(heard == w + app for w in wake for app in launch)
     print(phrase, "=>", heard, "DIPLAY", ok)
     if phrase.endswith("地图"):
-        assert not ok
+        assert not ok and any(heard == w + app for w in wake for app in quoted("MAP("))
     else:
         passed &= ok
 assert passed, "Some synthetic launch phrases failed"
+
 
