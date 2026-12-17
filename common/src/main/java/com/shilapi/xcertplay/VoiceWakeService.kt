@@ -55,6 +55,7 @@ class VoiceWakeService : Service(), RecognitionListener {
                         val service = SpeechService(rec, 16000f)
                         speech = service
                         check(service.startListening(this, 900000))
+                        WakeSession.running = true
                         startForeground(ID, notice("正在监听 · 最长 15 分钟", true))
                     } catch (_: Exception) { end("麦克风不可用，已停止监听") }
                 }
@@ -106,6 +107,7 @@ class VoiceWakeService : Service(), RecognitionListener {
     }
     override fun onDestroy() {
         active = false
+        WakeSession.running = false
         handler.removeCallbacksAndMessages(null)
         speech?.cancel()
         speech?.shutdown()

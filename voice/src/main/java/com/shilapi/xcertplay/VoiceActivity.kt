@@ -114,11 +114,31 @@ class VoiceActivity : Activity() {
         if (auto.isChecked && (!integrated || intent.getBooleanExtra("autoListen", false))) status.post { if (visible) startVoice() }
     }
 
-    override fun onResume() { super.onResume(); visible = true }
+    private val checkWakeState = object : Runnable {
+        private var wasRunning = false
+        override fun run() {
+            if (!visible || !integrated) return
+            val running = WakeSession.running
+            if (running && speech == null && !loading) {
+                status.text = "后台监听中 · 可点下方按钮停止"
+            } else if (wasRunning && !running && status.text.startsWith("后台监听中")) {
+                status.text = "后台监听已结束"
+            }
+            wasRunning = running
+            status.postDelayed(this, 750)
+        }
+    }
+    override fun onResume() {
+        super.onResume()
+        visible = true
+        status.removeCallbacks(checkWakeState)
+        checkWakeState.run()
+    }
     override fun onStop() {
         visible = false
+        status.removeCallbacks(checkWakeState)
         stopVoice()
-        status.text = "已停止监听"
+        status.text = "普通监听已结束"
         super.onStop()
     }
 

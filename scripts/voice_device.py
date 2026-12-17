@@ -31,7 +31,7 @@ def tap(needle, name):
             adb("input","tap",(x+u)//2,(y+v)//2)
             continue
         for node in nodes:
-            if needle in node.get("text", ""):
+            if needle in node.get("text", "") and node.get("clickable") == "true":
                 x,y,u,v = map(int,re.findall(r"\d+",node.get("bounds")))
                 adb("input","tap",(x+u)//2,(y+v)//2)
                 return
@@ -57,10 +57,13 @@ time.sleep(3)
 state=adb("dumpsys","activity","services",pkg)
 assert "VoiceWakeService" in state and "isForeground=true" in state, state[:1500]
 launch()
-tap("语音设置","return")
+if not any("后台监听中" in n.get("text","") for n in dump("return").iter()):
+    tap("语音设置","return_home")
+assert any("后台监听中" in n.get("text","") for n in dump("active").iter())
 tap("停止监听","stopwake")
 time.sleep(2)
-assert "VoiceWakeService" not in adb("dumpsys","activity","services",pkg)
+state = adb("dumpsys","activity","services",pkg)
+assert "VoiceWakeService" not in state, state[:1500]
 tap("冷启动时自动监听","auto")
 adb("am","force-stop",pkg)
 adb("am","start","-W","-n",main,"-a","android.intent.action.MAIN","-c","android.intent.category.LAUNCHER")

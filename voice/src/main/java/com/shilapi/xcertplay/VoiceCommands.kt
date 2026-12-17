@@ -14,6 +14,10 @@ internal enum class VoiceAction(vararg val phrases: String) {
     STOP("停止监听", "退出语音控制", "取消")
 }
 
+internal object WakeSession {
+    @Volatile var running = false
+}
+
 internal object VoiceCommands {
     private val wakeWords = listOf("你好小派", "你好小拍", "你好小牌", "你好小π")
     private val punctuation = Regex("[，。！？、,.!?\\s]+")
