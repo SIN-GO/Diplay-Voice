@@ -19,6 +19,7 @@ jobs:
           name: integrated-apk
           run-id: ${{ inputs.build }}
           github-token: ${{ github.token }}
+      - run: pip install uiautomator2==3.2.10
       - name: Enable emulator acceleration
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
@@ -38,4 +39,6 @@ jobs:
         if: always()
         with:
           name: voice-device-results
-          path: '*.xml'
+          path: |
+            *.xml
+            *.png

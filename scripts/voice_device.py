@@ -5,6 +5,9 @@ import time
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
+import uiautomator2 as u2
+device = u2.connect()
+device.jsonrpc.setConfigurator({"waitForIdleTimeout": 0, "waitForSelectorTimeout": 0})
 pkg = "com.shihab.diplay.voice"
 main = pkg + "/com.shilapi.xcertplay.DiPlayActivity"
 
@@ -13,8 +16,8 @@ def adb(*args):
 
 def dump(name):
     time.sleep(1)
-    adb("uiautomator", "dump", "/sdcard/test.xml")
-    raw = adb("cat", "/sdcard/test.xml")
+    raw = device.dump_hierarchy()
+    device.screenshot(name + ".png")
     Path(name + ".xml").write_text(raw, encoding="utf8")
     print(name, re.findall('text="([^"]+)"',raw)[:20], flush=True)
     return ET.fromstring(raw)
@@ -37,7 +40,7 @@ def tap(needle, name):
 
 def launch():
     print(adb("am","start","-W","-n",main,"--es","page","home"))
-    time.sleep(3)
+    time.sleep(5)
 
 adb("settings","put","secure","immersive_mode_confirmations","confirmed")
 launch()
