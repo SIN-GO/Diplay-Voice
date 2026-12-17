@@ -1,7 +1,7 @@
 package com.shilapi.xcertplay
 
 internal enum class VoiceAction(vararg val phrases: String) {
-    DIPLAY("打开迪派", "打开迪培", "打开迪配", "打开底牌", "打开嫡派", "打开底派", "打开敌派", "打开迪拍", "打开地派", "打开车连", "打开头平", "打开投平", "打开头屏", "打开车载投屏", "打开投屏", "打开车联", "打开diplay", "启动diplay", "打开carplay", "打开卡普雷"),
+    DIPLAY("打开迪派", "打开迪培", "打开迪配", "打开车连", "打开头平", "打开投平", "打开头屏", "打开车载投屏", "打开投屏", "打开车联", "打开diplay", "启动diplay", "打开carplay", "打开卡普雷"),
     MAP("打开高德地图", "打开高德", "打开地图"),
     MUSIC("打开网易云音乐", "打开网易云"),
     WECHAT("打开微信"),
@@ -23,10 +23,13 @@ internal object VoiceCommands {
         val wake = wakeWords.firstOrNull { line.startsWith(it) } ?: return null
         return line.removePrefix(wake)
     }
+    private val diPlaySounds = Regex("打开[迪底嫡敌地第弟的低滴比毕][派牌拍排]")
     fun parse(command: String): VoiceAction? {
         val name = clean(command).removePrefix("请").removePrefix("帮我")
+        if (diPlaySounds.matches(name)) return VoiceAction.DIPLAY
         return VoiceAction.entries.firstOrNull { name in it.phrases }
     }
 }
+
 
 

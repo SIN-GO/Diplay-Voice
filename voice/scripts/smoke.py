@@ -14,6 +14,7 @@ def quoted(line):
 
 wake = quoted("val wakeWords")
 launch = quoted("DIPLAY(")
+sounds = re.compile(quoted("val diPlaySounds")[0])
 passed = True
 for phrase in ["你好小派打开投屏", "你好小派打开车联", "你好小派打开迪派", "你好小派打开高德地图"]:
     samples = b"".join(chunk.audio_int16_bytes for chunk in tts.synthesize(phrase))
@@ -22,11 +23,13 @@ for phrase in ["你好小派打开投屏", "你好小派打开车联", "你好�
     rec.AcceptWaveform(pcm)
     heard = json.loads(rec.FinalResult())["text"].replace(" ", "")
     ok = any(heard == w + app for w in wake for app in launch)
+    ok = ok or any(heard.startswith(w) and sounds.fullmatch(heard[len(w):]) is not None for w in wake)
     print(phrase, "=>", heard, "DIPLAY", ok)
     if phrase.endswith("地图"):
         assert not ok and any(heard == w + app for w in wake for app in quoted("MAP("))
     else:
         passed &= ok
 assert passed, "Some synthetic launch phrases failed"
+
 
 
