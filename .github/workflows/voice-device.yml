@@ -1,8 +1,5 @@
 name: Voice device check
 on:
-  push:
-    branches: [feature/voice]
-    paths: ['.github/workflows/voice-device.yml']
   workflow_dispatch:
     inputs:
       build:
@@ -16,10 +13,11 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
+      - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with:
-          name: voice-apk
-          run-id: ${{ inputs.build || '49979511287' }}
+          name: integrated-apk
+          run-id: ${{ inputs.build }}
           github-token: ${{ github.token }}
       - name: Enable emulator acceleration
         run: |
@@ -33,27 +31,11 @@ jobs:
           arch: x86_64
           profile: pixel_2
           script: |
-            adb install -g voice-debug.apk
-            adb shell am start -W -n com.singo.diplay.voice/com.shilapi.xcertplay.VoiceActivity
-            sleep 3
-            adb shell uiautomator dump /sdcard/ui.xml
-            adb pull /sdcard/ui.xml .
-            python -c "import xml.etree.ElementTree as ET, re, subprocess; el=next(e for e in ET.parse('ui.xml').iter() if e.get('text')=='开始离线监听'); a,b,c,d=map(int,re.findall(r'[0-9]+',el.get('bounds'))); subprocess.check_call(['adb','shell','input','tap',str((a+c)//2),str((b+d)//2)])"
-            sleep 12
-            adb shell uiautomator dump /sdcard/state.xml
-            adb pull /sdcard/state.xml .
+            adb install -g mobile-debug.apk
+            python scripts/voice_device.py
             adb logcat -b crash -d
-            grep -q '正在离线监听' state.xml
-            adb shell input keyevent HOME
-            sleep 2
-            adb shell am start -W -n com.singo.diplay.voice/com.shilapi.xcertplay.VoiceActivity
-            sleep 2
-            adb shell uiautomator dump /sdcard/stopped.xml
-            adb pull /sdcard/stopped.xml .
-            grep -q '已停止监听' stopped.xml
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: voice-device-results
           path: '*.xml'
-

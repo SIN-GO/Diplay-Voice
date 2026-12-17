@@ -1,0 +1,59 @@
+"""Check the integrated APK on a clean emulator, with no standalone assistant."""
+import re
+import subprocess
+import time
+import xml.etree.ElementTree as ET
+from pathlib import Path
+
+pkg = "com.shihab.diplay.voice"
+main = pkg + "/com.shilapi.xcertplay.DiPlayActivity"
+
+def adb(*args):
+    return subprocess.check_output(["adb", "shell", *map(str, args)], text=True)
+
+def dump(name):
+    time.sleep(1)
+    adb("uiautomator", "dump", "/sdcard/test.xml")
+    raw = adb("cat", "/sdcard/test.xml")
+    Path(name + ".xml").write_text(raw, encoding="utf8")
+    print(name, re.findall('text="([^"]+)"',raw)[:20], flush=True)
+    return ET.fromstring(raw)
+
+def tap(needle, name):
+    for attempt in range(5):
+        for node in dump(name).iter():
+            if needle in node.get("text", ""):
+                x,y,u,v = map(int,re.findall(r"\d+",node.get("bounds")))
+                adb("input","tap",(x+u)//2,(y+v)//2)
+                return
+        adb("input","swipe",500,1450,500,530,450)
+    raise AssertionError(needle)
+
+def launch():
+    print(adb("am","start","-W","-n",main,"--es","page","home"))
+    time.sleep(3)
+
+launch()
+tap("语音设置","home")
+tap("开始离线监听","voice")
+time.sleep(10)
+assert any("正在离线监听" in n.get("text","") for n in dump("listening").iter())
+tap("停止监听","stop")
+tap("后台唤醒","background")
+tap("开启本次监听","confirm")
+time.sleep(8)
+adb("input","keyevent","HOME")
+time.sleep(3)
+state=adb("dumpsys","activity","services",pkg)
+assert "VoiceWakeService" in state and "isForeground=true" in state, state[:1500]
+launch()
+tap("语音设置","return")
+tap("停止监听","stopwake")
+time.sleep(2)
+assert "VoiceWakeService" not in adb("dumpsys","activity","services",pkg)
+tap("冷启动时自动监听","auto")
+adb("am","force-stop",pkg)
+adb("am","start","-W","-n",main,"-a","android.intent.action.MAIN","-c","android.intent.category.LAUNCHER")
+time.sleep(12)
+assert any("正在离线监听" in n.get("text","") for n in dump("restart").iter())
+print("Integrated wake service and automatic start passed")
